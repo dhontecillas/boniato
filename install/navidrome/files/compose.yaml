@@ -1,0 +1,23 @@
+# Installed to /srv/docker/navidrome/compose.yaml by install/navidrome/install.sh.
+# Settings come from /srv/docker/navidrome/.env (see .env.example).
+name: navidrome
+services:
+  navidrome:
+    image: deluan/navidrome:${NAVIDROME_VERSION:-latest}
+    container_name: navidrome
+    user: "${PUID}:${PGID}"
+    ports:
+      - "${HTTP_PORT}:4533"          # plain HTTP: http://SERVER_IP:HTTP_PORT
+    environment:
+      TZ: "${TZ}"
+      ND_LOGLEVEL: "${LOG_LEVEL}"
+      ND_MUSICFOLDER: "/music"
+      ND_SCANNER_WATCHERWAIT: "${SCANNER_WATCHER_WAIT}"   # rescan shortly after files change
+      ND_SCANNER_SCHEDULE: "${SCANNER_SCHEDULE}"          # periodic full rescan
+      ND_SCANNER_SCANONSTARTUP: "true"
+      ND_ENABLEDOWNLOADS: "true"     # apps can download songs and playlists for offline use
+      ND_ENABLETRANSCODINGCONFIG: "true"
+    volumes:
+      - ./data:/data                 # database, cache, covers (/srv/docker/navidrome/data)
+      - "${MUSIC_DIR}:/music:ro"     # MP3 library (Samba share), read-only
+    restart: unless-stopped

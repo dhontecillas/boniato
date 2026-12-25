@@ -1,0 +1,52 @@
+# Read-only Docker registry whose storage is an S3 bucket, and a web UI to
+# browse it. Images are pushed to the bucket from elsewhere (e.g. videotag's
+# scripts/push-image.sh); boniato only pulls them:
+#   docker pull localhost:5000/<repository>:<tag>
+services:
+  registry:
+    # Same major version as the registry that pushes to the bucket.
+    image: registry:2
+    container_name: registry
+    restart: unless-stopped
+    # Only reachable from boniato itself. Docker trusts plain-HTTP registries
+    # on 127.0.0.0/8, so no TLS or daemon configuration is needed.
+    ports:
+      - "127.0.0.1:5000:5000"
+    # REGISTRY_STORAGE_S3_* credentials and REGISTRY_HTTP_SECRET (mode 600).
+    env_file: .env
+    environment:
+      REGISTRY_STORAGE: s3
+      # Refuse pushes and deletes: the bucket is written from elsewhere.
+      REGISTRY_STORAGE_MAINTENANCE_READONLY: '{"enabled": true}'
+      # Serve layers through the registry instead of redirecting the client
+      # to S3 with a signed URL.
+      REGISTRY_STORAGE_REDIRECT_DISABLE: "true"
+      REGISTRY_STORAGE_CACHE_BLOBDESCRIPTOR: inmemory
+      REGISTRY_LOG_ACCESSLOG_DISABLED: "true"
+
+  # Joxit Docker Registry UI, served by Caddy at https://registry.boniato.ln
+  # (with a password). Its nginx serves the page and forwards /v2/ to the
+  # registry over the compose network.
+  ui:
+    image: joxit/docker-registry-ui:2
+    container_name: registry-ui
+    restart: unless-stopped
+    depends_on: [registry]
+    ports:
+      - "127.0.0.1:5080:80"
+    environment:
+      NGINX_PROXY_PASS_URL: http://registry:5000
+      SINGLE_REGISTRY: "true"
+      DOCKER_REGISTRY_UI_TITLE: boniato registry
+      # Read-only: no delete buttons (the registry refuses deletes anyway).
+      DELETE_IMAGES: "false"
+      READ_ONLY_REGISTRIES: "true"
+      # The pull commands shown are for boniato, where the registry listens.
+      PULL_URL: localhost:5000
+      SHOW_CONTENT_DIGEST: "true"
+      SHOW_CATALOG_NB_TAGS: "true"
+      SHOW_TAG_HISTORY: "true"
+      CATALOG_ELEMENTS_LIMIT: "1000"
+      TAGLIST_ORDER: num-desc;alpha-asc
+      # Don't ask GitHub for new versions from the browser.
+      ENABLE_VERSION_NOTIFICATION: "false"

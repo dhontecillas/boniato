@@ -1,0 +1,27 @@
+# Installed to /srv/docker/n8n/compose.yaml by install/n8n/install.sh
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    # Only on the server's 127.0.0.1: reached through Caddy at
+    # http://n8n.boniato.ln
+    ports:
+      - "127.0.0.1:5678:5678"
+    env_file: .env            # timezone, written at install time
+    environment:
+      N8N_HOST: n8n.boniato.ln
+      N8N_PORT: "5678"
+      N8N_PROTOCOL: http
+      # URL that n8n shows for webhooks and uses for OAuth callbacks.
+      WEBHOOK_URL: http://n8n.boniato.ln/
+      # Served over plain HTTP: without this n8n refuses to log in.
+      N8N_SECURE_COOKIE: "false"
+      # Behind one proxy (Caddy): take the client IP from X-Forwarded-For.
+      N8N_PROXY_HOPS: "1"
+      # Don't send usage data to n8n.
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+    volumes:
+      # Database (SQLite), encryption key, settings, binary data.
+      - ./data:/home/node/.n8n

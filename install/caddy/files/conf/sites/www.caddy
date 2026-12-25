@@ -1,0 +1,14 @@
+# Static web page, files in /var/www/caddy on boniato. Plain HTTP: it is
+# where devices get the local CA certificate before they trust HTTPS sites.
+http://www.boniato.ln {
+	root * /var/www/caddy
+	# Without this type, phones show the certificate as text instead of
+	# offering to install it.
+	@cacert path *.crt
+	header @cacert Content-Type application/x-x509-ca-cert
+	# Scripts are shown as text in the browser (curl and PowerShell download
+	# them anyway).
+	@scripts path *.sh *.ps1
+	header @scripts Content-Type "text/plain; charset=utf-8"
+	file_server
+}

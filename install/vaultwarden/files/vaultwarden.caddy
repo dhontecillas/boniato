@@ -1,0 +1,10 @@
+# Installed to /srv/docker/caddy/conf/sites/vaultwarden.caddy by
+# install/vaultwarden/install.sh. HTTPS (the web vault does not work over plain
+# HTTP), with a certificate signed by Caddy's local CA. http:// is redirected.
+vw.boniato.ln {
+	tls internal
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8222 {
+		header_up X-Real-IP {remote_host}
+	}
+}

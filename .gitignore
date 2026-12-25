@@ -1,0 +1,46 @@
+# Private data: credentials, secrets and backups never go to git.
+
+# S3 credentials for the registry (install/registry/install.sh CREDENTIALS_FILE),
+# with or without an extension, anywhere in the repo.
+s3_docker_registry*
+*credentials*
+
+# Environment files with secrets. The examples are kept.
+.env
+.env.*
+*.env
+!.env.example
+!*.env.example
+
+# Navidrome's data, created next to its compose file when install.sh runs on
+# boniato from a clone of this repo: database with users and password hashes.
+
+# Vaultwarden deployment secrets (clients/vaultwarden/usage/deployments).
+bw-env.conf
+apikey*
+
+# Backups made by backup/<service>/backup.sh (they default to the current
+# folder): they hold Samba's password database, Vaultwarden's vault, Caddy's
+# CA private key, n8n's credentials and the S3 key.
+*.tar.gz
+*.tgz
+
+# Keys and certificates. The public CA certificate is downloaded from
+# http://www.boniato.ln, not kept here.
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# Local tool settings.
+.claude/settings.local.json
+
+# Editors and OS.
+*.swp
+*~
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,7 @@
+# Copied to /etc/boniato-share.conf by setup-client.sh
+SERVER=boniato.ln            # or the server's IP, e.g. 192.168.1.10
+SHARE=dropbin
+MOUNT_POINT=/mnt/dropbin
+CREDENTIALS=/etc/samba/credentials/boniato
+LOCAL_USER=                     # your login name here; files appear as owned by it
+PROBE_TIMEOUT=2                 # seconds to wait for TCP 445 before "down"

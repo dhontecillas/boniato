@@ -1,0 +1,4 @@
+# Installed to /srv/docker/caddy/conf/sites/n8n.caddy by install/n8n/install.sh
+http://n8n.boniato.ln {
+	reverse_proxy 127.0.0.1:5678
+}

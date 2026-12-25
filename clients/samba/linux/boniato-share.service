@@ -1,0 +1,8 @@
+[Unit]
+Description=Mount or unmount the boniato Samba share depending on server reachability
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/boniato-share.sh check

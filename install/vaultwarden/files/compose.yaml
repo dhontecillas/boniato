@@ -1,0 +1,24 @@
+# Installed to /srv/docker/vaultwarden/compose.yaml by install/vaultwarden/install.sh
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: unless-stopped
+    # Only on the server's 127.0.0.1: reached through Caddy at
+    # https://vw.boniato.ln
+    ports:
+      - "127.0.0.1:8222:80"
+    env_file: .env            # TZ and ADMIN_TOKEN, written at install time
+    environment:
+      DOMAIN: https://vw.boniato.ln
+      # Nobody can create an account on their own. Accounts are created by
+      # inviting an email from the admin page (/admin); without SMTP no email
+      # is sent: the invited address can then register in the web vault.
+      SIGNUPS_ALLOWED: "false"
+      INVITATIONS_ALLOWED: "true"
+      SHOW_PASSWORD_HINT: "false"
+      # Behind Caddy: the client IP (for logs and login rate limits).
+      IP_HEADER: X-Real-IP
+    volumes:
+      # SQLite database, RSA keys, attachments, sends, icon cache.
+      - ./data:/data

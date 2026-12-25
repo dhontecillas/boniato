@@ -1,0 +1,16 @@
+# Installed to /srv/docker/caddy/compose.yaml by install/caddy/install.sh
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    restart: unless-stopped
+    # Host networking: Caddy listens directly on boniato's port 80, reachable
+    # from the local network, and it can reach the other services, which
+    # publish their ports only on the server's 127.0.0.1. A container on a
+    # normal Docker network cannot reach the server's 127.0.0.1.
+    network_mode: host
+    volumes:
+      - ./conf:/etc/caddy:ro          # Caddyfile + sites/*.caddy
+      - ./data:/data                  # certificates, if HTTPS is enabled later
+      - ./config:/config              # Caddy's autosaved config
+      - /var/www/caddy:/var/www/caddy:ro   # static site of www.boniato.ln

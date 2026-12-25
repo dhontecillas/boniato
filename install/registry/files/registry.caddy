@@ -1,0 +1,16 @@
+# Docker registry UI (Joxit), read-only, behind a password.
+# HTTPS with Caddy's local CA, so the password is not sent in clear.
+# The user and password hash are filled in by install/registry/server.sh.
+registry.boniato.ln {
+	tls internal
+
+	basic_auth {
+		@@USER@@ @@HASH@@
+	}
+
+	# Read-only: only reading methods reach the UI and the registry.
+	@write not method GET HEAD OPTIONS
+	respond @write "read-only registry" 405
+
+	reverse_proxy 127.0.0.1:5080
+}

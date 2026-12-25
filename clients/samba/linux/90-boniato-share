@@ -1,0 +1,9 @@
+#!/bin/sh
+# NetworkManager dispatcher hook: react at once when a connection comes up or
+# goes down instead of waiting up to 2 minutes for the timer.
+# Installed to /etc/NetworkManager/dispatcher.d/90-boniato-share (root, 0755).
+case "$2" in
+    up|down|vpn-up|vpn-down|connectivity-change)
+        systemctl start --no-block boniato-share.service
+        ;;
+esac

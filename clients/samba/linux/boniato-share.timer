@@ -1,0 +1,10 @@
+[Unit]
+Description=Check every 2 minutes whether boniato is up and (un)mount its share
+
+[Timer]
+OnBootSec=15s
+OnUnitActiveSec=2min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
