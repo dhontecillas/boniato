@@ -1,0 +1,29 @@
+# Installed to /srv/docker/beets_importer/compose.yaml by
+# install/beets_importer/install.sh. Settings: /srv/docker/beets_importer/.env
+name: beets_importer
+services:
+  beets_importer:
+    # Built on your computer by install/beets_importer/build.sh and pulled
+    # from boniato's registry. server.sh writes the tag (a hash of
+    # files/image/) here on every install.
+    image: localhost:5000/beets_importer:@IMAGE_TAG@
+    container_name: beets_importer
+    # dropbin's uid and sambashare's gid: results look like files copied
+    # through Samba (importer.py sets umask 002: files 664, folders 2775).
+    user: "${PUID}:${PGID}"
+    environment:
+      INBOX_DIR: "${INBOX_DIR}"
+      CHECK_INTERVAL: "${CHECK_INTERVAL}"
+      SETTLE_TIME: "${SETTLE_TIME}"
+      TZ: "${TZ}"
+    volumes:
+      - ./config:/config:ro
+      - ./data:/data
+      # The whole share, at the same path as on the server (logs and the
+      # beets library show real paths). One mount, so beets moves files from
+      # the inbox to the library instead of copying them.
+      - "${SAMBA_SHARE_DIR}:${SAMBA_SHARE_DIR}"
+    # On stop, the check in progress may finish (up to 2 minutes; a batch cut
+    # short is finished on the next start).
+    stop_grace_period: 2m
+    restart: unless-stopped

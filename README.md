@@ -30,6 +30,8 @@ install/samba/install.sh   ->  runs install/samba/server.sh on boniato
 backup/samba/backup.sh     ->  runs backup/samba/server.sh, downloads the result
 restore/samba/restore.sh   ->  uploads the archive, runs restore/samba/server.sh
 lib/remote.sh              ->  the shared SSH helper
+lib/images.sh              ->  builds an image here and pushes it to the registry's
+                               bucket (used by install/beets_importer/build.sh)
 ```
 
 The SSH destination is `boniato.ln`. Override it with the `BONIATO`
@@ -51,6 +53,7 @@ Client-side setup for each service lives in `clients/<software>/`.
 | [n8n](install/n8n/README.md) | workflow automation at `n8n.boniato.ln` | browser |
 | [vaultwarden](install/vaultwarden/README.md) | password manager at `https://vw.boniato.ln` (HTTPS, Caddy's local CA) | Bitwarden apps; [trust the CA](clients/caddy/README.md); [deployment secrets](clients/vaultwarden/usage/deployments/README.md) |
 | [navidrome](install/navidrome/README.md) | music library at `http://192.168.1.79:8081`, music in the Samba share | browser; Subsonic apps on phones |
+| [beets_importer](install/beets_importer/README.md) | tags music dropped in the share's `inbox_music` (MusicBrainz, cover art) and moves it to `music` | Samba: copy into `dropbin/inbox_music` |
 | [registry](install/registry/README.md) | read-only Docker registry on `localhost:5000`, images kept in an S3 bucket; web UI at `https://registry.boniato.ln` (password) | `docker pull localhost:5000/<repo>` on boniato; browser (needs the CA) |
 
 ## Typical flow

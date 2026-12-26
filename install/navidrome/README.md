@@ -79,6 +79,10 @@ image). Users, playlists and settings are kept.
 
 ## Adding music
 
+To have songs tagged and organized for you, copy them into the `inbox_music` folder of the
+share instead: [beets_importer](../beets_importer/README.md) tags them, adds the cover and
+moves them into `music` within about 10 minutes.
+
 Copy files into the `music` folder of the Samba share, from any computer. Navidrome picks
 them up automatically in three ways:
 

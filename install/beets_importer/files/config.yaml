@@ -1,0 +1,34 @@
+# beets configuration of the beets_importer service.
+# Installed to /srv/docker/beets_importer/config/config.yaml by
+# install/beets_importer/install.sh, which sets "directory" to MUSIC_DIR.
+directory: /srv/samba/dropbin/music
+library: /data/library.db
+# Plain text output: it goes to docker logs.
+color: no
+# The config folder is mounted read-only: beets' state goes to /data.
+statefile: /data/state.pickle
+
+import:
+  move: yes
+  write: yes
+  quiet: yes
+  # No confident match: import with the tags the files already have.
+  quiet_fallback: asis
+  timid: no
+  resume: no
+  incremental: no
+  # Already in the library (imported earlier through the inbox): left for
+  # importer.py to move to inbox_music/not_imported.
+  duplicate_action: skip
+  log: /data/import.log
+
+plugins: musicbrainz chroma fromfilename fetchart embedart lastgenre
+
+fetchart:
+  # A cover image in the album folder first, then online.
+  sources: [filesystem, coverart, itunes, amazon, albumart]
+
+embedart:
+  auto: yes
+
+ignore: [".*", "*~", "System Volume Information", "lost+found", "Thumbs.db", "desktop.ini"]
